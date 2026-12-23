@@ -1,0 +1,29 @@
+
+services:
+  filebrowser:
+    build: .
+    container_name: filebrowser
+    restart: unless-stopped
+
+    environment:
+      - FB_BASEURL=/files
+
+    volumes:
+      - ./data:/srv
+      - ./config:/config
+      - ./database:/database
+
+    networks:
+      - proxy
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.filebrowser.rule=PathPrefix(`/files`)"
+      - "traefik.http.routers.filebrowser.entrypoints=web"
+      - "traefik.http.services.filebrowser.loadbalancer.server.port=8080"
+
+networks:
+  proxy:
+    external: true
+
